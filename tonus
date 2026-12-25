@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Pulse</title>
+  <style>
+    :root {
+      --bg: #111110;
+      --cream: #f4efe6;
+      --ink: #171716;
+      --muted: #6c6963;
+      --accent: #e7b8c8;
+      --green: #a8bfa8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--cream);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      padding: 18px 14px 104px;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; display: grid; gap: 14px; }
+    .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+    .brand { font-size: 26px; letter-spacing: 0.14em; font-weight: 500; margin: 0; }
+    .sub { color: rgba(244,239,230,0.62); font-size: 12px; margin: 3px 0 0; }
+    .card {
+      background: var(--cream);
+      color: var(--ink);
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.28);
+    }
+    .card.rose { background: var(--accent); }
+    .card.sage { background: var(--green); }
+    .card.dark { background: #1c1c1a; color: var(--cream); border: 1px solid rgba(255,255,255,0.1); }
+    h2 { margin: 0 0 10px; font-size: 20px; font-weight: 600; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-num { font-size: 26px; font-weight: 600; }
+    .stat-lbl { font-size: 12px; color: rgba(244,239,230,0.65); }
+    input, select, textarea {
+      width: 100%; border: 1px solid rgba(0,0,0,0.12); border-radius: 16px;
+      padding: 12px 13px; font-size: 14px; background: rgba(255,255,255,0.78); color: var(--ink);
+      font-family: inherit;
+    }
+    .card.dark input, .card.dark select, .card.dark textarea {
+      background: #272724; color: var(--cream); border-color: rgba(255,255,255,0.14);
+    }
+    button {
+      border: 0; border-radius: 16px; padding: 13px 16px; font-size: 14px; font-weight: 600;
+      cursor: pointer; background: #1b1b19; color: var(--cream);
+    }
+    button.light { background: var(--cream); color: var(--ink); }
+    button.ghost { background: rgba(0,0,0,0.08); color: var(--ink); }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .ex-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 13px 0; border-bottom: 1px solid rgba(0,0,0,0.09); font-size: 15px;
+    }
+    .ex-row:last-child { border-bottom: 0; }
+    .ex-meta { color: var(--muted); font-size: 13px; }
+    .preview { width: 100%; max-height: 220px; object-fit: cover; border-radius: 18px; margin-bottom: 10px; }
+    .pad {
+      position: relative; height: 220px; border-radius: 24px; overflow: hidden;
+      background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), rgba(255,244,248,0.95), rgba(84,54,68,0.65) 45%, #171416 85%);
+      touch-action: none; user-select: none;
+    }
+    .pad span { position: absolute; font-size: 11px; letter-spacing: 0.14em; color: rgba(255,255,255,0.78); }
+    .p-top { top: 12px; left: 50%; transform: translateX(-50%); }
+    .p-bot { bottom: 12px; left: 50%; transform: translateX(-50%); }
+    .p-left { left: 12px; top: 50%; transform: translateY(-50%); }
+    .p-right { right: 12px; top: 50%; transform: translateY(-50%); }
+    .orb {
+      position: absolute; width: 46px; height: 46px; border-radius: 999px;
+      left: calc(var(--px, 50%) - 23px); top: calc(var(--py, 50%) - 23px);
+      background: #fff; box-shadow: 0 0 28px rgba(255,255,255,0.9); pointer-events: none;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .chip {
+      padding: 6px 10px; border-radius: 999px; font-size: 12px; cursor: pointer;
+      background: rgba(0,0,0,0.07); color: var(--ink);
+    }
+    .chip.active { background: #1b1b19; color: var(--cream); }
+    .nav {
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+      width: calc(100% - 28px); max-width: 480px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+      padding: 6px; border-radius: 999px;
+      background: rgba(34, 34, 32, 0.92); backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.1); z-index: 30;
+    }
+    .nav button { background: transparent; color: rgba(244,239,230,0.68); padding: 10px 4px; font-size: 12px; border-radius: 999px; }
+    .nav button.active { background: var(--cream); color: var(--ink); }
+    .hidden { display: none; }
+    .arc { width: 220px; height: 112px; margin: 0 auto 10px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <p class="brand">PULSE</p>
+        <p class="sub">100 % sans gluten · Option light</p>
+      </div>
+      <button class="light" style="padding:8px 12px;border-radius:999px;font-size:12px" onclick="cycleTheme()">Thème</button>
+    </div>
+
+    <section id="tab-jour">
+      <div class="card dark">
+        <svg class="arc" viewBox="0 0 220 112">
+          <path d="M 16 104 A 94 94 0 0 1 204 104" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="10" stroke-linecap="round"/>
+          <path id="arcFill" d="M 16 104 A 94 94 0 0 1 204 104" fill="none" stroke="#f4efe6" stroke-width="10" stroke-linecap="round" stroke-dasharray="296" stroke-dashoffset="296"/>
+        </svg>
+        <div class="grid3">
+          <div><div class="stat-num" id="mangeVal">0</div><div class="stat-lbl">mangé</div></div>
+          <div><div class="stat-num" id="sportVal">0</div><div class="stat-lbl">sport</div></div>
+          <div><div class="stat-num" id="deficitVal">—</div><div class="stat-lbl">déficit prévu</div></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2>Ton point de départ</h2>
+        <div class="grid3">
+          <input id="pWeight" type="number" placeholder="Poids (kg)" />
+          <input id="pHeight" type="number" placeholder="Taille (cm)" />
+          <input id="pAge" type="number" placeholder="Âge" />
+        </div>
+        <div class="grid2" style="margin-top:8px">
+          <select id="pSex"><option>Femme</option><option>Homme</option></select>
+          <select id="pAct"><option>Active</option><option>Modérée</option><option>Sédentaire</option></select>
+        </div>
+        <select id="pPace" style="margin-top:8px">
+          <option value="-400">Régulier (−400 kcal)</option>
+          <option value="-250">Doux (−250 kcal)</option>
+          <option value="-550">Soutenu (−550 kcal)</option>
+        </select>
+        <button style="width:100%;margin-top:10px" onclick="calcGoal()">Calculer mon objectif</button>
+        <p class="ex-meta" style="margin-top:8px">Cible light : <strong id="goalKcal">1750</strong> kcal</p>
+      </div>
+
+      <div class="card rose" style="margin-top:14px">
+        <div class="ex-meta">Le mot du jour</div>
+        <p style="margin:6px 0 14px;font-size:15px;line-height:1.45">Deux à trois séances de renforcement par semaine font la différence pour un corps tonique.</p>
+        <div class="ex-meta" style="margin-bottom:8px">Eau : <strong id="eauVal">0</strong> verre(s)</div>
+        <div class="grid2">
+          <button onclick="addWater(1)">+ 1 verre d’eau</button>
+          <button class="ghost" onclick="addWater(-1)">Retirer</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-repas" class="hidden">
+      <div class="card">
+        <h2>Ajouter un repas</h2>
+        <img id="photoPreview" class="preview hidden" alt="Aperçu repas" />
+        <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden" onchange="onPhoto()" />
+        <button style="width:100%" onclick="photoInput.click()">Prendre ou choisir une photo (IA)</button>
+        <p class="ex-meta" id="photoNote" style="margin:8px 0">Estimation IA 100 % sans gluten & light. Vérifie avant d’ajouter.</p>
+        <input id="mealPlat" placeholder="Plat (100 % sans gluten)" style="margin-bottom:8px" />
+        <div class="grid2">
+          <input id="mealKcal" type="number" placeholder="kcal" />
+          <input id="mealProt" type="number" placeholder="Protéines (g)" />
+        </div>
+        <button style="width:100%;margin-top:10px" onclick="addMeal()">Ajouter</button>
+        <div id="mealList" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2>Recettes SG & light</h2>
+        <div class="chips" id="ingChips"></div>
+        <div class="grid2" style="margin-top:8px">
+          <select id="cookTool">
+            <option>Air Fryer</option><option>Four</option><option>Poêle</option><option>Micro-ondes</option><option>Sans cuisson</option>
+          </select>
+          <button onclick="makeRecipe()">Idée light</button>
+        </div>
+        <input id="socialUrl" placeholder="Coller un lien TikTok / Instagram" style="margin-top:8px" />
+        <p class="ex-meta" id="recipeBox" style="margin-top:8px"></p>
+      </div>
+    </section>
+
+    <section id="tab-sport" class="hidden">
+      <div class="card">
+        <h2>Ta séance du jour</h2>
+        <div class="grid3">
+          <select id="wZone" onchange="genSession()"><option>Corps entier</option><option>Bas du corps</option><option>Haut & abdos</option></select>
+          <select id="wDur" onchange="genSession()"><option value="20">20 min</option><option value="30" selected>30 min</option><option value="45">45 min</option></select>
+          <select id="wEq" onchange="genSession()"><option>Aucun</option><option>Élastiques</option><option>Haltères</option></select>
+        </div>
+        <p class="ex-meta" style="margin:10px 0 6px">5 min d’échauffement, puis 4 tours. 1 min de repos entre les tours.</p>
+        <div id="exList"></div>
+        <button style="width:100%;margin-top:12px" onclick="finishSession()">Séance terminée</button>
+      </div>
+
+      <div class="card dark" style="margin-top:14px">
+        <h2>Pas (Apple Santé)</h2>
+        <div class="row">
+          <input id="stepsInp" type="number" placeholder="Colle tes pas du jour" />
+          <button class="light" onclick="saveSteps()">OK</button>
+        </div>
+        <p class="sub" id="stepsTxt" style="margin-top:8px">0 / 10 000 pas</p>
+      </div>
+    </section>
+
+    <section id="tab-moi" class="hidden">
+      <div class="card dark">
+        <h2>Comment tu te sens ?</h2>
+        <p class="sub" style="margin-bottom:10px">Pose ton doigt et fais glisser.</p>
+        <div class="pad" id="moodPad">
+          <span class="p-top">SEREINE</span>
+          <span class="p-bot">TENDUE</span>
+          <span class="p-left">À PLAT</span>
+          <span class="p-right">EN FORME</span>
+          <div class="orb"></div>
+        </div>
+      </div>
+
+      <div class="card sage" style="margin-top:14px">
+        <h2>Ton poids</h2>
+        <div class="row">
+          <input id="wInp" type="number" step="0.1" placeholder="Aujourd’hui (kg)" />
+          <button onclick="saveWeight()">Noter</button>
+        </div>
+        <p class="ex-meta" id="wHist" style="margin-top:8px"></p>
+      </div>
+    </section>
+
+    <section id="tab-coach" class="hidden">
+      <div class="card">
+        <h2>Ton coach · Sora</h2>
+        <p class="ex-meta" style="margin-bottom:10px">Clé enregistrée uniquement sur cet appareil (localStorage).</p>
+        <div class="row" style="margin-bottom:8px">
+          <input id="apiKeyInp" type="password" placeholder="Colle ta clé API Gemini ici" />
+          <button onclick="saveKey()">Sauver</button>
+        </div>
+        <div class="row">
+          <input id="cInp" placeholder="Que manger ce soir ?" />
+          <button onclick="sendCoach()">Envoyer</button>
+        </div>
+        <button class="ghost" style="width:100%;margin-top:8px" onclick="copyGemini()">Copier contexte pour Gemini</button>
+        <div id="cOut" class="ex-meta" style="margin-top:12px;line-height:1.5"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="nav">
+    <button class="active" onclick="tab('jour',this)">Jour</button>
+    <button onclick="tab('repas',this)">Repas</button>
+    <button onclick="tab('sport',this)">Sport</button>
+    <button onclick="tab('moi',this)">Moi</button>
+    <button onclick="tab('coach',this)">Coach</button>
+  </nav>
+
+  <script>
+    const THEMES = [
+      ['#e7b8c8','#a8bfa8'], ['#b8cde0','#c8bfe0'], ['#e4c9a8','#a8c4b8'],
+      ['#d5c2e0','#f0c6d4'], ['#b8d8cc','#e6d3a3'], ['#cfd6de','#b5c4b8'], ['#e8c5c0','#b8c6d8']
+    ];
+    const INGS = ['Avocat','Thon','Patate douce surgelée','Poulet','Bœuf 5%','Skyr','Œuf','Datte','Weetabix SG'];
+    const SESSIONS = {
+      'Corps entier': [['Squats','15 répétitions'],['Pompes (genoux si besoin)','10 répétitions'],['Fentes arrière','10 par jambe'],['Planche','40 secondes'],['Mountain climbers','30 secondes']],
+      'Bas du corps': [['Hip thrust','15 répétitions'],['Fentes bulgares','8 par jambe'],['Sumo squats','12 répétitions'],['Pont fessier','20 répétitions']],
+      'Haut & abdos': [['Dips chaise','10 répétitions'],['Gainage latéral','30s / côté'],['Dead bug','12 répétitions'],['Superman','35 secondes']]
+    };
+    const st = JSON.parse(localStorage.getItem('pulse_tonus') || 'null') || {
+      t: new Date().getDay()%7, goal: 1750, pace: -400, mange: 0, sport: 0, eau: 0,
+      steps: 0, meals: [], weights: [], sel: ['Poulet','Patate douce surgelée'], apiKey: ''
+    };
+    const save = () => { localStorage.setItem('pulse_tonus', JSON.stringify(st)); render(); };
+    function cycleTheme(){ st.t=(st.t+1)%THEMES.length; save(); }
+    function tab(id,b){ ['jour','repas','sport','moi','coach'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hidden',x!==id)); document.querySelectorAll('.nav button').forEach(n=>n.classList.remove('active')); b.classList.add('active'); }
+    function saveKey(){ st.apiKey = apiKeyInp.value.trim(); save(); cOut.textContent = st.apiKey ? 'Clé enregistrée en local.' : 'Clé effacée.'; }
+    function calcGoal(){
+      const w=+pWeight.value||60, h=+pHeight.value||168, a=+pAge.value||22;
+      const base = 10*w + 6.25*h - 5*a + (pSex.value==='Femme'?-161:5);
+      const mult = pAct.value==='Active'?1.55:pAct.value==='Modérée'?1.38:1.2;
+      st.pace = +pPace.value;
+      st.goal = Math.max(1350, Math.round(base*mult + st.pace));
+      save();
+    }
+    function addWater(d){ st.eau=Math.max(0,st.eau+d); save(); }
+
+    async function onPhoto() {
+      const file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = reader.result;
+        photoPreview.src = dataUrl;
+        photoPreview.classList.remove('hidden');
+        if (!st.apiKey) {
+          photoNote.textContent = 'Ajoute ta clé API dans l’onglet Coach pour l’analyse auto, ou remplis à la main.';
+          return;
+        }
+        photoNote.textContent = 'Analyse IA en cours…';
+        try {
+          const base64Image = dataUrl.split(',')[1];
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(st.apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: 'Analyse cette assiette pour un objectif 100% sans gluten et déficit calorique. Réponds UNIQUEMENT sous ce format : Nom du plat | Calories | Protéines en grammes' },
+                  { inline_data: { mime_type: file.type || 'image/jpeg', data: base64Image } }
+                ]
+              }]
+            })
+          });
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+          const [plat, kcal, prot] = txt.split('|').map(s => s.trim());
+          if (plat) mealPlat.value = plat;
+          if (kcal) mealKcal.value = kcal.replace(/[^\d]/g, '');
+          if (prot) mealProt.value = prot.replace(/[^\d]/g, '');
+          photoNote.textContent = 'Analyse terminée ! Vérifie avant d’ajouter.';
+        } catch (err) {
+          photoNote.textContent = 'Erreur d’analyse : vérifie la clé API ou remplis à la main.';
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addMeal(){
+      const name=mealPlat.value.trim()||'Repas SG'; const kcal=+mealKcal.value||320; const prot=+mealProt.value||25;
+      st.mange+=kcal; st.meals.unshift({name,kcal,prot}); mealPlat.value=mealKcal.value=mealProt.value=''; save();
+    }
+    function genSession(){
+      const list=SESSIONS[wZone.value]||SESSIONS['Corps entier'];
+      exList.innerHTML=list.map(([n,m])=>`<div class="ex-row"><span>${n}</span><span class="ex-meta">${m}</span></div>`).join('');
+    }
+    function finishSession(){ st.sport+=Math.round(+wDur.value*6.5); save(); }
+    function saveSteps(){ st.steps=+stepsInp.value||0; save(); }
+    function saveWeight(){ if(!wInp.value)return; st.weights.unshift(+wInp.value); wInp.value=''; save(); }
+    function makeRecipe(){
+      const base=st.sel.length?st.sel.join(' + '):'Skyr + Datte';
+      const src=socialUrl.value.trim()?` (lien : ${socialUrl.value.trim()})`:'';
+      recipeBox.textContent=`${cookTool.value} · Light & SG : ${base}${src}. Ajoute épices, citron ou herbes sans excès d’huile.`;
+    }
+    async function sendCoach(){
+      const q=cInp.value.trim()||'Que manger ce soir ?';
+      const ctx = `Contexte : objectif ${st.goal} kcal, mangé ${st.mange}, sport ${st.sport}, eau ${st.eau}, pas ${st.steps}.`;
+      if (!st.apiKey) {
+        cOut.innerHTML = `<strong>Sora :</strong> Pour « ${q} », vise une assiette riche en protéines + légumes sans gluten. ${ctx}`;
+        return;
+      }
+      cOut.textContent = 'Sora réfléchit…';
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(st.apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `Tu es Sora, coach nutrition/sport 100% sans gluten et option light. ${ctx} Question : ${q}` }] }]
+          })
+        });
+        const data = await res.json();
+        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || 'Réponse indisponible.';
+        cOut.innerHTML = `<strong>Sora :</strong> ${txt}`;
+      } catch {
+        cOut.textContent = 'Erreur de connexion à Gemini.';
+      }
+    }
+    function copyGemini(){
+      navigator.clipboard?.writeText(`Coach Sora (100% sans gluten, option light) : ${cInp.value||'Que manger ce soir ?'} | Objectif ${st.goal}, mangé ${st.mange}, sport ${st.sport}, eau ${st.eau}, pas ${st.steps}.`);
+      cOut.textContent='Contexte copié pour Gemini.';
+    }
+    const pad=document.getElementById('moodPad');
+    function moveOrb(e){
+      const r=pad.getBoundingClientRect(); const pt=e.touches?e.touches[0]:e;
+      const x=Math.max(8,Math.min(92,((pt.clientX-r.left)/r.width)*100));
+      const y=Math.max(12,Math.min(88,((pt.clientY-r.top)/r.height)*100));
+      pad.style.setProperty('--px',x+'%'); pad.style.setProperty('--py',y+'%');
+    }
+    pad.addEventListener('pointermove',e=>{ if(e.buttons||e.pointerType==='touch')moveOrb(e); });
+    pad.addEventListener('pointerdown',moveOrb);
+    function render(){
+      const [r,g]=THEMES[st.t%THEMES.length];
+      document.documentElement.style.setProperty('--accent',r); document.documentElement.style.setProperty('--green',g);
+      mangeVal.textContent=st.mange; sportVal.textContent=st.sport; goalKcal.textContent=st.goal;
+      const diff=st.mange-st.sport-st.goal; deficitVal.textContent=(diff<=0?diff:'+'+diff);
+      const ratio=Math.min(1,st.mange/Math.max(1,st.goal));
+      arcFill.style.strokeDashoffset=296*(1-ratio);
+      eauVal.textContent=st.eau; stepsTxt.textContent=`${st.steps} / 10 000 pas`;
+      if (st.apiKey && !apiKeyInp.value) apiKeyInp.value = st.apiKey;
+      mealList.innerHTML=st.meals.slice(0,4).map(m=>`<div class="ex-row"><span>${m.name}</span><span class="ex-meta">${m.kcal} kcal · ${m.prot}g</span></div>`).join('');
+      wHist.textContent=st.weights.length?'Derniers : '+st.weights.slice(0,4).join(' kg · ')+' kg':'Aucune pesée notée.';
+      ingChips.innerHTML=INGS.map(i=>`<span class="chip ${st.sel.includes(i)?'active':''}" onclick="toggleI('${i.replace(/'/g,"\\'")}')">${i}</span>`).join('');
+    }
+    function toggleI(i){ const idx=st.sel.indexOf(i); if(idx>=0)st.sel.splice(idx,1); else st.sel.push(i); save(); }
+    genSession(); makeRecipe(); render();
+  </script>
+</body>
+</html>
